@@ -1,0 +1,34 @@
+# cpu_agent.service — systemd unit for the CPU load HTTP agent
+#
+# Installation:
+#   1. Edit ExecStart below to point to your actual python3 and cpu_agent.py paths.
+#   2. sudo cp cpu_agent.service /etc/systemd/system/
+#   3. sudo systemctl daemon-reload
+#   4. sudo systemctl enable --now cpu_agent
+#   5. sudo systemctl status cpu_agent   # verify it is running
+#
+# To use a non-default port, append e.g.  --port 9877  to ExecStart.
+
+[Unit]
+Description=CPU Load Monitor Agent
+Documentation=https://github.com/your-repo/cpu_monitor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# ── Edit the paths below ──────────────────────────────────────────────────────
+ExecStart=/usr/bin/python3 /opt/cpu_agent/cpu_agent.py --port 9876
+# ─────────────────────────────────────────────────────────────────────────────
+Restart=on-failure
+RestartSec=5
+# Run as an unprivileged user; ports > 1024 do not need root.
+User=nobody
+# Harden the service environment
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
